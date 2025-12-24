@@ -399,11 +399,34 @@ export const fetchGoogleShoppingResults = async (modelCode) => {
   }
 };
 
+/**
+ * Reload all data from n8n backend
+ */
+export const reloadAllData = async () => {
+  console.log('🔄 Triggering data reload from n8n...');
+  try {
+    const response = await fetch('https://n8n.srv1013270.hstgr.cloud/webhook/ram-price-tracker/main/reload', {
+      method: 'GET',
+    });
+    
+    if (!response.ok) {
+      throw new Error(`Failed to reload data: ${response.status} ${response.statusText}`);
+    }
+    
+    console.log('✅ Data reload triggered successfully');
+    return true;
+  } catch (error) {
+    console.error('❌ Error reloading data:', error);
+    throw error;
+  }
+};
+
 const api = {
   fetchProductData,
   fetchAllProducts,
   refreshProductData,
   fetchGoogleShoppingResults,
+  reloadAllData,
 };
 
 export default api;

@@ -7,6 +7,20 @@ const Dashboard = () => {
   const loading = useProductStore((state) => state.loading);
   const error = useProductStore((state) => state.error);
   const fetchProducts = useProductStore((state) => state.fetchProducts);
+  const reloadAllData = useProductStore((state) => state.reloadAllData);
+  const [reloading, setReloading] = React.useState(false);
+  const [reloadSuccess, setReloadSuccess] = React.useState(false);
+  
+  const handleRefresh = async () => {
+    setReloading(true);
+    setReloadSuccess(false);
+    const success = await reloadAllData();
+    setReloading(false);
+    if (success) {
+      setReloadSuccess(true);
+      setTimeout(() => setReloadSuccess(false), 3000);
+    }
+  };
   
   useEffect(() => {
     // Fetch products on component mount only
@@ -26,17 +40,69 @@ const Dashboard = () => {
         margin: '0 auto'
       }}>
         <header style={{ marginBottom: '40px' }}>
-          <h1 style={{
-            fontSize: '36px',
-            fontWeight: '700',
-            color: '#1a1a1a',
-            marginBottom: '8px'
-          }}>
-            RAM Price Tracker
-          </h1>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px' }}>
+            <h1 style={{
+              fontSize: '36px',
+              fontWeight: '700',
+              color: '#1a1a1a',
+              margin: 0
+            }}>
+              RAM Price Tracker
+            </h1>
+            <button
+              onClick={handleRefresh}
+              disabled={loading || reloading}
+              style={{
+                padding: '12px 24px',
+                fontSize: '16px',
+                fontWeight: '600',
+                color: 'white',
+                backgroundColor: reloading ? '#6c757d' : '#2563eb',
+                border: 'none',
+                borderRadius: '8px',
+                cursor: loading || reloading ? 'not-allowed' : 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                transition: 'all 0.2s',
+                opacity: loading || reloading ? 0.7 : 1
+              }}
+              onMouseOver={(e) => {
+                if (!loading && !reloading) {
+                  e.currentTarget.style.backgroundColor = '#1d4ed8';
+                }
+              }}
+              onMouseOut={(e) => {
+                if (!loading && !reloading) {
+                  e.currentTarget.style.backgroundColor = '#2563eb';
+                }
+              }}
+            >
+              <span style={{
+                display: 'inline-block',
+                animation: reloading ? 'spin 1s linear infinite' : 'none'
+              }}>🔄</span>
+              {reloading ? 'Refreshing...' : 'Refresh Data'}
+            </button>
+          </div>
+          {reloadSuccess && (
+            <div style={{
+              padding: '12px 16px',
+              backgroundColor: '#d1fae5',
+              color: '#065f46',
+              borderRadius: '8px',
+              marginBottom: '12px',
+              border: '1px solid #a7f3d0',
+              fontSize: '14px',
+              fontWeight: '500'
+            }}>
+              ✅ Data refreshed successfully!
+            </div>
+          )}
           <p style={{
             fontSize: '16px',
-            color: '#6c757d'
+            color: '#6c757d',
+            margin: 0
           }}>
             Track your RAM prices across Amazon, Store974, and Geekay
           </p>

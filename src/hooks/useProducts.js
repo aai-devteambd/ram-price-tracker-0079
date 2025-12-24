@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { fetchAllProducts, fetchProductData, refreshProductData } from '../services/api';
+import { fetchAllProducts, fetchProductData, refreshProductData, reloadAllData } from '../services/api';
 
 const useProductStore = create((set, get) => ({
   products: [],
@@ -126,6 +126,27 @@ const useProductStore = create((set, get) => ({
   
   getProductByModel: (modelCode) => {
     return get().products.find(p => p.model_code === modelCode);
+  },
+  
+  // Reload all data from backend and fetch fresh products
+  reloadAllData: async () => {
+    set({ loading: true, error: null });
+    try {
+      // Trigger the reload endpoint
+      await reloadAllData();
+      
+      // Wait a moment for the backend to process
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      // Fetch the fresh data
+      const products = await fetchAllProducts();
+      set({ products, loading: false });
+      return true;
+    } catch (error) {
+      set({ error: error.message, loading: false });
+      console.error('Failed to reload data:', error);
+      return false;
+    }
   }
 }));
 
